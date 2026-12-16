@@ -1,0 +1,15 @@
+{
+  "name": "common-memory",
+  "owner": {
+    "name": "ngrims",
+    "url": "https://github.com/ngrims"
+  },
+  "description": "Shared Markdown memory for AI coding agents, consolidated by nightly dreaming.",
+  "plugins": [
+    {
+      "name": "common-memory",
+      "source": "./",
+      "description": "Shared Markdown memory for agents, consolidated by nightly dreaming."
+    }
+  ]
+}

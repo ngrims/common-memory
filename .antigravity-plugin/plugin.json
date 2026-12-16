@@ -1,0 +1,13 @@
+{
+  "name": "common-memory",
+  "displayName": "Common Memory",
+  "version": "0.6.0",
+  "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "ngrims",
+    "url": "https://github.com/ngrims"
+  },
+  "repository": "https://github.com/ngrims/common-memory",
+  "license": "MIT"
+}
