@@ -3,13 +3,14 @@
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
 # before running a headless agent, checks invariants, and rolls back on failure.
 #
-# Usage: dream.sh --agent agy|claude|codex [--force] [--conversations DIR ...] [--since ISO-UTC] [extra agent args...]
+# Usage: dream.sh --agent agy|claude|codex [--force] [--diagnose] [--conversations DIR ...] [--since ISO-UTC] [extra agent args...]
 # Env:   AGENT_BIN (absolute path; default: the agent on PATH, else ~/.local/bin/<agent>)
 
 set -euo pipefail
 
 D="$HOME/.memory"
 FORCE=0
+DIAGNOSE=0
 AGENT=
 SINCE_ARG=
 CONV_DIRS=()
@@ -47,6 +48,7 @@ normalize_since() {
 while [ $# -gt 0 ]; do
   case "$1" in
     --force) FORCE=1; shift ;;
+    --diagnose) DIAGNOSE=1; shift ;;
     --agent) AGENT="${2:-}"; shift $(( $# > 1 ? 2 : 1 )) ;;
     --agent=*) AGENT="${1#*=}"; shift ;;
     --conversations) add_conv_dir "${2:-}"; shift $(( $# > 1 ? 2 : 1 )) ;;
@@ -91,6 +93,13 @@ git_mem() {
 }
 [ -d "$D/.git" ] || git_mem init -q -b main
 
+diagnose() {
+  if [ "$DIAGNOSE" -eq 1 ]; then
+    echo "dream.sh: $*" >&2
+  fi
+}
+diagnose "agent=$AGENT store=$D"
+
 # Portable atomic lock inside .git/ (no .gitignore needed; works on Linux & macOS).
 LOCK="$D/.git/dream.lock"
 if ! mkdir "$LOCK" 2>/dev/null; then
@@ -98,6 +107,7 @@ if ! mkdir "$LOCK" 2>/dev/null; then
     rm -rf "$LOCK"
     mkdir "$LOCK" 2>/dev/null || exit 0
   else
+    diagnose "skipping: dream lock held"
     exit 0
   fi
 fi
@@ -181,6 +191,7 @@ fi
 
 # Silent no-op on quiet days (zero tokens, zero cron noise).
 if [ "$FORCE" -eq 0 ] && ! has_old_daily && ! has_dirty && [ "$NEW_CONVS" -eq 0 ]; then
+  diagnose "skipping: no new memories or transcripts"
   exit 0
 fi
 
@@ -229,12 +240,12 @@ dream() {
     codex)
       # --add-dir would grant write access to transcripts. The trace can contain raw conversations.
       (
-        [ "${DREAM_CODEX_DEBUG:-}" = 1 ] || exec 2>/dev/null
+        [ "$DIAGNOSE" -eq 1 ] || exec 2>/dev/null
         "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$task
 Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
 The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result." < /dev/null
       ) || {
-        echo "dream.sh: codex exec failed. For private diagnostics, rerun with DREAM_CODEX_DEBUG=1." >&2
+        echo "dream.sh: codex exec failed. For private diagnostics, rerun with --diagnose." >&2
         return 1
       }
       ;;
@@ -311,6 +322,7 @@ check_memory() (
   return "$hard_fail"
 )
 
+diagnose "running $BIN (force=$FORCE scan=$SCAN_CONVS)"
 if ! dream "$@"; then
   rollback
   echo "dream.sh: dreaming failed; rolled back to pre-dream state." >&2

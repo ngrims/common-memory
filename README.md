@@ -33,7 +33,7 @@ A plain Markdown memory plugin for **Antigravity**, **Claude Code**, and **Codex
 - Ask the agent to dream in chat. If it cannot commit inside `~/.memory/.git`, run the command from step 3 in a shell.
 - Add `--force` to the command to run even on quiet days. Put extra CLI flags last, for example `dream.sh --agent codex --force --model MODEL`.
 - Inspect local history with `git -C ~/.memory log -p -n 3`.
-- For Codex diagnostics, run with `DREAM_CODEX_DEBUG=1` in a private terminal. The trace can include raw conversations.
+- Add `--diagnose` in a private terminal to see what the runner starts or skips. Agent traces can include raw conversations.
 
 ## Transcript Scanning (Optional)
 
