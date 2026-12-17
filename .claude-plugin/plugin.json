@@ -1,6 +1,6 @@
 {
   "name": "common-memory",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "author": {
     "name": "ngrims",

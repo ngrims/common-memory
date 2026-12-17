@@ -3,7 +3,7 @@
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
 # before running a headless agent, checks invariants, and rolls back on failure.
 #
-# Usage: dream.sh --agent agy|claude|codex [--force] [--diagnose] [--conversations DIR ...] [--since ISO-UTC] [extra agent args...]
+# Usage: dream.sh --agent agy|claude|codex|openclaw [--force] [--diagnose] [--conversations DIR ...] [--since ISO-UTC] [extra agent args...]
 # Env:   AGENT_BIN (absolute path; default: the agent on PATH, else ~/.local/bin/<agent>)
 
 set -euo pipefail
@@ -69,8 +69,8 @@ while [ $# -gt 0 ]; do
 done
 case "$AGENT" in
   agy|claude) ;;
-  codex) root="$(CDPATH= cd "$(dirname "$0")/.." && pwd)" ;;
-  *) echo "dream.sh: --agent agy|claude|codex is required, before any agent flags" >&2; exit 2 ;;
+  codex|openclaw) root="$(CDPATH= cd "$(dirname "$0")/.." && pwd)" ;;
+  *) echo "dream.sh: --agent agy|claude|codex|openclaw is required, before any agent flags" >&2; exit 2 ;;
 esac
 SINCE_NORM=
 if [ -n "$SINCE_ARG" ]; then
@@ -246,6 +246,19 @@ Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
 The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result." < /dev/null
       ) || {
         echo "dream.sh: codex exec failed. For private diagnostics, rerun with --diagnose." >&2
+        return 1
+      }
+      ;;
+    openclaw)
+      # The isolated exec uses ~/.memory as its workspace; the trace can contain raw conversations.
+      (
+        [ "$DIAGNOSE" -eq 1 ] || exec 2>/dev/null
+        printf '%s\n' "$task
+Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
+The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result." |
+          "$BIN" agent exec --cwd "$D" "$@" --message-file -
+      ) || {
+        echo "dream.sh: openclaw agent exec failed. For private diagnostics, rerun with --diagnose." >&2
         return 1
       }
       ;;

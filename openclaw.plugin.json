@@ -1,0 +1,73 @@
+{
+  "id": "common-memory",
+  "name": "Common Memory",
+  "description": "Injects shared Markdown memory rules and selected memory files for explicitly configured agents.",
+  "version": "0.8.0",
+  "categories": [
+    "other"
+  ],
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "conversationAccess": [
+      "read"
+    ]
+  },
+  "enabledByDefault": false,
+  "skills": [
+    "skills"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "memoryDir",
+      "agents"
+    ],
+    "properties": {
+      "memoryDir": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Absolute path to the shared Markdown memory directory."
+      },
+      "agents": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 64,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": "Exact OpenClaw agent IDs that receive common-memory context."
+      },
+      "maxChars": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 9000,
+        "default": 9000,
+        "description": "Maximum injected context length."
+      }
+    }
+  },
+  "uiHints": {
+    "memoryDir": {
+      "label": "Memory directory",
+      "placeholder": "/home/you/.memory"
+    },
+    "agents": {
+      "label": "Agent IDs",
+      "help": "Only these exact agent IDs receive common-memory context."
+    },
+    "maxChars": {
+      "label": "Maximum context characters",
+      "help": "Caps the expanded rule, pinned notes, and index at 9000 characters or less."
+    }
+  },
+  "recommendedPrompts": [
+    "What do you remember about this project?",
+    "Dream and consolidate my common memory."
+  ]
+}
