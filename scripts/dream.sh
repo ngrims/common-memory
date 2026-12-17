@@ -67,7 +67,7 @@ while [ $# -gt 0 ]; do
 done
 case "$AGENT" in
   agy|claude) ;;
-  codex) root="$(cd "$(dirname "$0")/.." && pwd)" ;;
+  codex) root="$(CDPATH= cd "$(dirname "$0")/.." && pwd)" ;;
   *) echo "dream.sh: --agent agy|claude|codex is required, before any agent flags" >&2; exit 2 ;;
 esac
 SINCE_NORM=
@@ -212,30 +212,33 @@ if [ "$SCAN_CONVS" -eq 1 ]; then
   task="$task Also scan conversation transcripts (read-only) modified since $SINCE_ISO in:$conv_list"
 fi
 dream() {
-  if [ "$AGENT" = codex ]; then
-    # Codex --add-dir would grant write access to transcripts. Git stays with the runner.
-    # The progress trace can contain raw transcripts. Only log it on explicit request.
-    umask 077
-    "$BIN" exec --ephemeral --sandbox workspace-write "$@" \
-      "$task
-Follow $root/skills/dream/SKILL.md using the memory rule in $root/rules/memory.md.
-The memory store is $D. The runner handles snapshots and commits. Skip Git operations and report the result." \
-      < /dev/null 2>> "${DREAM_CODEX_LOG:-/dev/null}" || {
-        echo "dream.sh: codex exec failed. Set DREAM_CODEX_LOG to a private file for diagnostics." >&2
+  case "$AGENT" in
+    agy)
+      local agy_dirs=()
+      if [ "$SCAN_CONVS" -eq 1 ]; then
+        local dir
+        for dir in "${EXISTING_CONV_DIRS[@]}"; do
+          agy_dirs+=(--add-dir "$dir")
+        done
+      fi
+      "$BIN" --print-timeout 15m --mode auto ${agy_dirs[@]+"${agy_dirs[@]}"} "$@" -p "/dream $task"
+      ;;
+    claude)
+      "$BIN" -p "/common-memory:dream $task" "$@" --no-session-persistence --permission-mode bypassPermissions < /dev/null
+      ;;
+    codex)
+      # --add-dir would grant write access to transcripts. The trace can contain raw conversations.
+      (
+        [ "${DREAM_CODEX_DEBUG:-}" = 1 ] || exec 2>/dev/null
+        "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$task
+Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
+The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result." < /dev/null
+      ) || {
+        echo "dream.sh: codex exec failed. For private diagnostics, rerun with DREAM_CODEX_DEBUG=1." >&2
         return 1
       }
-  elif [ "$AGENT" = claude ]; then
-    "$BIN" -p "/common-memory:dream $task" "$@" --no-session-persistence --permission-mode bypassPermissions < /dev/null
-  else
-    local agy_dirs=()
-    if [ "$SCAN_CONVS" -eq 1 ]; then
-      local dir
-      for dir in "${EXISTING_CONV_DIRS[@]}"; do
-        agy_dirs+=(--add-dir "$dir")
-      done
-    fi
-    "$BIN" --print-timeout 15m --mode auto ${agy_dirs[@]+"${agy_dirs[@]}"} "$@" -p "/dream $task"
-  fi
+      ;;
+  esac
 }
 rollback() {
   if [ -n "$pre_sha" ]; then
