@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code SessionStart hook: print rules/memory.md with @[..](~/...) includes expanded.
+# Claude Code and Codex SessionStart hook: print rules/memory.md with @[..](~/...) includes expanded.
 # Runs on every start, resume, clear and compact. Capped below Claude Code's 10,000-char hook limit.
 
 mkdir -p "$HOME/.memory" && chmod 700 "$HOME/.memory"
