@@ -233,7 +233,7 @@ The memory store is $D. The runner handles Git snapshots and commits. Skip Git o
       if [ "$AGENT" = codex ]; then
         "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$cli_task" < /dev/null
       else
-        printf '%s\n' "$cli_task" | "$BIN" agent exec --cwd "$D" "$@" --message-file -
+        printf '%s\n' "$cli_task" | "$BIN" agent --session-id common-memory-dream "$@" --message-file -
       fi
       ;;
   esac
