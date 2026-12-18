@@ -18,21 +18,16 @@ test("declares the OpenClaw capability required for prompt injection", () => {
   assert.deepEqual(manifest.contracts?.conversationAccess, ["read"]);
 });
 
-test("parses an explicit opt-in configuration", () => {
-  const config = parseConfig({
-    memoryDir: "/tmp/common-memory-test",
-    agents: ["test-agent"],
-  });
-  assert.equal(config.maxChars, 9000);
-  assert.deepEqual(config.agents, ["test-agent"]);
-  assert.throws(
-    () => parseConfig({ memoryDir: "relative", agents: ["test-agent"] }),
-    /absolute path/,
-  );
-  assert.throws(
-    () => parseConfig({ memoryDir: "/tmp/store", agents: ["test-agent", "test-agent"] }),
-    /distinct exact agent IDs/,
-  );
+test("defaults to ~/.memory and accepts simple overrides", () => {
+  const defaults = parseConfig();
+  assert.equal(defaults.memoryDir, path.join(os.homedir(), ".memory"));
+  assert.equal(defaults.maxChars, 9000);
+
+  const custom = parseConfig({ memoryDir: "/tmp/common-memory-test", maxChars: 4000 });
+  assert.equal(custom.memoryDir, "/tmp/common-memory-test");
+  assert.equal(custom.maxChars, 4000);
+  assert.throws(() => parseConfig({ memoryDir: "relative" }), /absolute path/);
+  assert.throws(() => parseConfig({ agents: ["test-agent"] }), /unknown configuration field/);
 });
 
 test("initializes and expands pinned memory and index for OpenClaw", () => {

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { TextDecoder } from "node:util";
 
@@ -11,42 +12,27 @@ function invalid(message, cause) {
   return new Error(`common-memory: ${message}`, cause ? { cause } : undefined);
 }
 
-export function parseConfig(value) {
+export function parseConfig(value = {}) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw invalid("configuration must be an object");
   }
-  if (Object.keys(value).some((key) => !["memoryDir", "agents", "maxChars"].includes(key))) {
+  if (Object.keys(value).some((key) => !["memoryDir", "maxChars"].includes(key))) {
     throw invalid("unknown configuration field");
   }
+  const memoryDir = value.memoryDir ?? path.join(os.homedir(), ".memory");
   if (
-    typeof value.memoryDir !== "string" ||
-    !path.isAbsolute(value.memoryDir) ||
-    value.memoryDir.includes("\0")
+    typeof memoryDir !== "string" ||
+    !path.isAbsolute(memoryDir) ||
+    memoryDir.includes("\0")
   ) {
     throw invalid("memoryDir must be an absolute path");
-  }
-  if (
-    !Array.isArray(value.agents) ||
-    value.agents.length === 0 ||
-    value.agents.length > 64 ||
-    !value.agents.every(
-      (agent) =>
-        typeof agent === "string" &&
-        agent.length > 0 &&
-        agent.length <= 128 &&
-        agent === agent.trim(),
-    ) ||
-    new Set(value.agents).size !== value.agents.length
-  ) {
-    throw invalid("agents must contain 1 to 64 distinct exact agent IDs");
   }
   const maxChars = value.maxChars ?? DEFAULT_MAX_CHARS;
   if (!Number.isInteger(maxChars) || maxChars < 1000 || maxChars > DEFAULT_MAX_CHARS) {
     throw invalid("maxChars must be an integer from 1000 to 9000");
   }
   return {
-    memoryDir: path.normalize(value.memoryDir),
-    agents: [...value.agents],
+    memoryDir: path.normalize(memoryDir),
     maxChars,
   };
 }

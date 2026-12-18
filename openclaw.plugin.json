@@ -1,7 +1,7 @@
 {
   "id": "common-memory",
   "name": "Common Memory",
-  "description": "Injects shared Markdown memory rules and selected memory files for explicitly configured agents.",
+  "description": "Adds shared Markdown memory alongside OpenClaw's existing workspace memory.",
   "version": "0.8.0",
   "categories": [
     "other"
@@ -14,34 +14,18 @@
       "read"
     ]
   },
-  "enabledByDefault": false,
+  "enabledByDefault": true,
   "skills": [
     "skills"
   ],
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
-    "required": [
-      "memoryDir",
-      "agents"
-    ],
     "properties": {
       "memoryDir": {
         "type": "string",
         "minLength": 1,
-        "description": "Absolute path to the shared Markdown memory directory."
-      },
-      "agents": {
-        "type": "array",
-        "minItems": 1,
-        "maxItems": 64,
-        "uniqueItems": true,
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "description": "Exact OpenClaw agent IDs that receive common-memory context."
+        "description": "Shared Markdown memory directory. Defaults to the current user's ~/.memory."
       },
       "maxChars": {
         "type": "integer",
@@ -55,11 +39,7 @@
   "uiHints": {
     "memoryDir": {
       "label": "Memory directory",
-      "placeholder": "/home/you/.memory"
-    },
-    "agents": {
-      "label": "Agent IDs",
-      "help": "Only these exact agent IDs receive common-memory context."
+      "placeholder": "~/.memory (default)"
     },
     "maxChars": {
       "label": "Maximum context characters",
