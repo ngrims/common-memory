@@ -1,0 +1,19 @@
+{
+  "id": "common-memory",
+  "name": "Common Memory",
+  "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
+  "version": "0.8.0",
+  "kind": "memory",
+  "contracts": {
+    "conversationAccess": [
+      "read"
+    ]
+  },
+  "skills": [
+    "skills"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false
+  }
+}

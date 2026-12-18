@@ -1,9 +1,9 @@
 # common-memory
 
-A plain Markdown memory plugin for **Antigravity**, **Claude Code**, and **Codex** backed by a single `~/.memory/` directory.
+A plain Markdown memory plugin for **Antigravity**, **Claude**, **Codex**, and **OpenClaw** backed by a single `~/.memory/` directory.
 
-- **Shared across harnesses**: All three can run dreaming for the same store, including notes from [other harnesses](#other-harnesses).
-- **Plain files, no daemon**: Markdown files, two small bash scripts, and local `git`. No service, database, or runtime install.
+- **Shared across harnesses**: All four can run dreaming for the same store, including notes from [other harnesses](#other-harnesses).
+- **Plain files, no daemon**: Markdown files, two small bash scripts, a tiny OpenClaw adapter, and local `git`.
 - **Pinned context, on-demand files**: `PINNED.md` and `INDEX.md` load every session, while topic files are read only when relevant.
 - **Append-only live capture**: During a session, agents append notes to `PINNED.md`, a matching topic file, or a daily `YYYY-MM-DD.md` log.
 - **Nightly dreaming**: Consolidates daily logs, appended notes, and optional conversation transcripts into clean topic files, curates `PINNED.md`, prunes stale notes, and rebuilds `INDEX.md`.
@@ -23,9 +23,9 @@ A plain Markdown memory plugin for **Antigravity**, **Claude Code**, and **Codex
 
 ## Setup (for you or your agent)
 
-1. Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity or Claude Code. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
+1. Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity, Claude, or OpenClaw. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
 2. Allow each agent to read and write `~/.memory/`. Disable any built-in memory that would duplicate it.
-3. Pick one signed-in agent for nightly dreaming. Run [`scripts/dream.sh`](scripts/dream.sh) from its installation with `--agent agy`, `--agent claude` or `--agent codex`. An empty store initializes without calling the agent. Verify in a fresh session that the pinned notes, index and dream skill are available.
+3. Pick one signed-in agent for nightly dreaming. Run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag. An empty store initializes without calling the agent. Verify in a fresh session that the pinned notes, index and dream skill are available.
 4. Schedule that command nightly with access to the agent's login and executable. If a job already runs `dream.sh`, reuse it for all agents.
 
 ## Manual Usage
@@ -33,7 +33,6 @@ A plain Markdown memory plugin for **Antigravity**, **Claude Code**, and **Codex
 - Ask the agent to dream in chat. If it cannot commit inside `~/.memory/.git`, run the command from step 3 in a shell.
 - Add `--force` to the command to run even on quiet days. Put extra CLI flags last, for example `dream.sh --agent codex --force --model MODEL`.
 - Inspect local history with `git -C ~/.memory log -p -n 3`.
-- Add `--diagnose` in a private terminal to see what the runner starts or skips. Agent traces can include raw conversations.
 
 ## Transcript Scanning (Optional)
 

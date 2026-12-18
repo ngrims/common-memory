@@ -1,0 +1,10 @@
+{
+  "name": "common-memory",
+  "version": "0.8.0",
+  "type": "module",
+  "openclaw": {
+    "extensions": [
+      "./openclaw.js"
+    ]
+  }
+}
