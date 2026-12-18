@@ -25,7 +25,7 @@ A plain Markdown memory plugin for **Antigravity**, **Claude**, **Codex**, and *
 
 Install from one of:
 
-- **ClawHub registry**:
+- **Marketplace**:
   - **OpenClaw**: `openclaw plugins install @ngrims/common-memory`
 - **GitHub repo**:
   - **Antigravity**: `agy plugin install https://github.com/ngrims/common-memory`
@@ -39,8 +39,8 @@ Install from one of:
 Then:
 
 1. Allow each agent to read and write `~/.memory/`, and disable any built-in memory that would duplicate it.
-2. Pick one signed-in agent for dreaming and run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag (an empty store initializes without calling the agent).
-3. Verify in a fresh session that the pinned notes, index and dream skill are available.
+2. Verify in a fresh session that the pinned notes, index and dream skill are available.
+3. Pick one signed-in agent for dreaming and run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag (an empty store initializes without calling the agent).
 4. Schedule that command nightly with access to the agent's login and executable. Without it, daily logs accumulate, `INDEX.md` goes stale, and obsolete memories are not pruned. If a job already runs `dream.sh`, reuse it for all agents.
 
 ## Manual Usage
