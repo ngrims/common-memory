@@ -23,7 +23,9 @@ A plain Markdown memory plugin for **Antigravity**, **Claude**, **Codex**, and *
 
 ## Setup (for you or your agent)
 
-1. Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity, Claude, or OpenClaw. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
+1. Install:
+   - **OpenClaw**: `openclaw plugins install @ngrims/common-memory`
+   - **Other**: Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity or Claude. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
 2. Allow each agent to read and write `~/.memory/`. Disable any built-in memory that would duplicate it.
 3. Pick one signed-in agent for nightly dreaming. Run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag. An empty store initializes without calling the agent. Verify in a fresh session that the pinned notes, index and dream skill are available.
 4. Schedule that command nightly with access to the agent's login and executable. If a job already runs `dream.sh`, reuse it for all agents.

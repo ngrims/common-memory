@@ -5,6 +5,12 @@
   "openclaw": {
     "extensions": [
       "./openclaw.js"
-    ]
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.8"
+    },
+    "build": {
+      "openclawVersion": "2026.12.8"
+    }
   }
 }
