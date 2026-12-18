@@ -1,53 +1,19 @@
 {
   "id": "common-memory",
   "name": "Common Memory",
-  "description": "Adds shared Markdown memory alongside OpenClaw's existing workspace memory.",
+  "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "version": "0.8.0",
-  "categories": [
-    "other"
-  ],
-  "activation": {
-    "onStartup": true
-  },
+  "kind": "memory",
   "contracts": {
     "conversationAccess": [
       "read"
     ]
   },
-  "enabledByDefault": true,
   "skills": [
     "skills"
   ],
   "configSchema": {
     "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "memoryDir": {
-        "type": "string",
-        "minLength": 1,
-        "description": "Shared Markdown memory directory. Defaults to the current user's ~/.memory."
-      },
-      "maxChars": {
-        "type": "integer",
-        "minimum": 1000,
-        "maximum": 9000,
-        "default": 9000,
-        "description": "Maximum injected context length."
-      }
-    }
-  },
-  "uiHints": {
-    "memoryDir": {
-      "label": "Memory directory",
-      "placeholder": "~/.memory (default)"
-    },
-    "maxChars": {
-      "label": "Maximum context characters",
-      "help": "Caps the expanded rule, pinned notes, and index at 9000 characters or less."
-    }
-  },
-  "recommendedPrompts": [
-    "What do you remember about this project?",
-    "Dream and consolidate my common memory."
-  ]
+    "additionalProperties": false
+  }
 }
