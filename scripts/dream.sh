@@ -222,6 +222,9 @@ if [ "$SCAN_CONVS" -eq 1 ]; then
   done
   task="$task Also scan conversation transcripts (read-only) modified since $SINCE_ISO in:$conv_list"
 fi
+cli_task="$task
+Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
+The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result."
 dream() {
   case "$AGENT" in
     agy)
@@ -237,28 +240,17 @@ dream() {
     claude)
       "$BIN" -p "/common-memory:dream $task" "$@" --no-session-persistence --permission-mode bypassPermissions < /dev/null
       ;;
-    codex)
-      # --add-dir would grant write access to transcripts. The trace can contain raw conversations.
+    codex|openclaw)
+      # Agent traces can contain raw conversations.
       (
         [ "$DIAGNOSE" -eq 1 ] || exec 2>/dev/null
-        "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$task
-Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
-The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result." < /dev/null
+        if [ "$AGENT" = codex ]; then
+          "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$cli_task" < /dev/null
+        else
+          printf '%s\n' "$cli_task" | "$BIN" agent exec --cwd "$D" "$@" --message-file -
+        fi
       ) || {
-        echo "dream.sh: codex exec failed. For private diagnostics, rerun with --diagnose." >&2
-        return 1
-      }
-      ;;
-    openclaw)
-      # The isolated exec uses ~/.memory as its workspace; the trace can contain raw conversations.
-      (
-        [ "$DIAGNOSE" -eq 1 ] || exec 2>/dev/null
-        printf '%s\n' "$task
-Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
-The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result." |
-          "$BIN" agent exec --cwd "$D" "$@" --message-file -
-      ) || {
-        echo "dream.sh: openclaw agent exec failed. For private diagnostics, rerun with --diagnose." >&2
+        echo "dream.sh: $AGENT exec failed. For private diagnostics, rerun with --diagnose." >&2
         return 1
       }
       ;;
