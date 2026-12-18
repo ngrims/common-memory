@@ -23,13 +23,24 @@ A plain Markdown memory plugin for **Antigravity**, **Claude**, **Codex**, and *
 
 ## Setup (for you or your agent)
 
-1. Install:
-   - **OpenClaw**: `openclaw plugins install @ngrims/common-memory`
-   - **Claude Code**: `claude plugin install common-memory --marketplace ngrims/common-memory`
-   - **Other**: Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
-2. Allow each agent to read and write `~/.memory/`. Disable any built-in memory that would duplicate it.
-3. Pick one signed-in agent for nightly dreaming. Run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag. An empty store initializes without calling the agent. Verify in a fresh session that the pinned notes, index and dream skill are available.
-4. Schedule that command nightly with access to the agent's login and executable. If a job already runs `dream.sh`, reuse it for all agents.
+Install from one of:
+
+- **Official marketplace**:
+  - **OpenClaw**: `openclaw plugins install @ngrims/common-memory`
+- **GitHub repo**:
+  - **Claude Code**: `claude plugin install common-memory --marketplace ngrims/common-memory`
+- **(Modified) source**, from a clone of this repo:
+  - **Antigravity**: `agy plugin install ./common-memory`
+  - **Claude Code**: `claude plugin marketplace add ./common-memory`, then `claude plugin install common-memory@common-memory`
+  - **OpenClaw**: `openclaw plugins install ./common-memory`
+  - **Codex**: link `skills/dream` into your skills directory and register a trusted `SessionStart` hook that runs `scripts/session-start.sh` on startup and after compaction.
+
+Then:
+
+1. Allow each agent to read and write `~/.memory/`, and disable any built-in memory that would duplicate it.
+2. Pick one signed-in agent for dreaming and run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag (an empty store initializes without calling the agent).
+3. Schedule that command nightly (required: without it, logs pile up and memory decays), with access to the agent's login and executable. If a job already runs `dream.sh`, reuse it for all agents.
+4. Verify in a fresh session that the pinned notes, index and dream skill are available.
 
 ## Manual Usage
 
