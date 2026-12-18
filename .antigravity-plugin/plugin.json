@@ -1,13 +1,20 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "common-memory",
   "displayName": "Common Memory",
   "version": "0.8.0",
   "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Remember this preference for future sessions",
+    "Show what you currently have saved in ~/.memory/",
+    "Dream over ~/.memory/ and consolidate recent notes"
+  ],
   "author": {
     "name": "ngrims",
     "url": "https://github.com/ngrims"
   },
+  "homepage": "https://github.com/ngrims/common-memory",
   "repository": "https://github.com/ngrims/common-memory",
   "license": "MIT"
 }
