@@ -25,7 +25,8 @@ A plain Markdown memory plugin for **Antigravity**, **Claude**, **Codex**, and *
 
 1. Install:
    - **OpenClaw**: `openclaw plugins install @ngrims/common-memory`
-   - **Other**: Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity or Claude. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
+   - **Claude Code**: `claude plugin install common-memory --marketplace ngrims/common-memory`
+   - **Other**: Install [common-memory](https://github.com/ngrims/common-memory) as a plugin for Antigravity. For Codex, clone the repo, link `skills/dream` into your skills directory and register a trusted `SessionStart` hook to run `scripts/session-start.sh` from the clone on startup and after compaction.
 2. Allow each agent to read and write `~/.memory/`. Disable any built-in memory that would duplicate it.
 3. Pick one signed-in agent for nightly dreaming. Run [`scripts/dream.sh`](scripts/dream.sh) from its installation with the matching `--agent` flag. An empty store initializes without calling the agent. Verify in a fresh session that the pinned notes, index and dream skill are available.
 4. Schedule that command nightly with access to the agent's login and executable. If a job already runs `dream.sh`, reuse it for all agents.
@@ -50,6 +51,13 @@ dream.sh --agent agy \
 - **Watermark and quiet days**: `dream.sh` records the last scan in `~/.memory/.git/dream-last-scan` (defaulting to the last 24 hours on the first run) and advances it only after a successful dream. On quiet days with no dirty memory, old daily logs, or newer `.jsonl` transcripts, it exits with zero tokens.
 - **Manual backfill**: pass `--since YYYY-MM-DD` or `--since YYYY-MM-DDTHH:MM:SSZ` alongside `--conversations` to re-scan from a specific UTC timestamp.
 - Scanning uses extra tokens and exposes conversations to the dreaming agent. Missing directories are skipped quietly.
+
+## What It Runs, Reads, and Sends
+
+- **Session start hook** (`scripts/session-start.sh`): creates `~/.memory/` if missing, then prints `rules/memory.md` with `PINNED.md` and `INDEX.md` expanded into the session context. Local files only, no network.
+- **Dream skill**: edits files inside `~/.memory/` and commits to its local git repo. It never pushes and never edits files outside `~/.memory/`.
+- **`dream.sh`** (only when you run or schedule it): snapshots `~/.memory/` in local git, then runs your chosen agent CLI headless with the dream skill. For Claude Code it passes `--permission-mode bypassPermissions` so the unattended run can edit and commit without prompts, and for Codex `--sandbox workspace-write`. On failure it rolls `~/.memory/` back.
+- **Network**: the plugin itself contacts no hosts. Memory content reaches only the model provider of the agent you already use. With `--conversations`, recent transcripts from the directories you name are also sent to the dreaming agent.
 
 ## Other Harnesses
 

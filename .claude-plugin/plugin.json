@@ -1,13 +1,26 @@
 {
   "name": "common-memory",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "author": {
     "name": "ngrims",
     "url": "https://github.com/ngrims"
   },
+  "homepage": "https://github.com/ngrims/common-memory",
   "repository": "https://github.com/ngrims/common-memory",
   "license": "MIT",
+  "keywords": [
+    "memory",
+    "markdown",
+    "dreaming",
+    "context",
+    "multi-agent"
+  ],
+  "icon": "./assets/logo.svg",
+  "supportUrl": "https://github.com/ngrims/common-memory/issues",
+  "network": {
+    "hosts": []
+  },
   "hooks": {
     "SessionStart": [
       {
