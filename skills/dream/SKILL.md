@@ -1,13 +1,12 @@
 ---
 name: dream
 description: >-
-  Consolidate, prune, and sharpen ~/.memory/ ("dreaming"): fold daily
-  YYYY-MM-DD.md logs into memory files, curate ~/.memory/PINNED.md, delete
-  obsolete memories, and rebuild ~/.memory/INDEX.md within limits. Use ONLY
-  when the user explicitly asks to dream or consolidate memory.
+  Consolidate, prune and sharpen ~/.memory/. Use ONLY when explicitly asked to
+  dream or consolidate memory.
+disable-model-invocation: true
 ---
 
-# Memory Dreaming (`~/.memory/`)
+# Memory Dreaming
 
 Consolidate and prune `~/.memory/` so active memory stays terse, accurate, self-explanatory, and high-signal. Follow the inclusion bar in the pinned memory rule.
 
