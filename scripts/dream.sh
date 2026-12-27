@@ -66,8 +66,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 case "$AGENT" in
-  agy|claude) ;;
-  codex|openclaw) root="$(CDPATH= cd "$(dirname "$0")/.." && pwd)" ;;
+  agy|claude|codex|openclaw) root="$(CDPATH= cd "$(dirname "$0")/.." && pwd)" ;;
   *) echo "dream.sh: --agent agy|claude|codex|openclaw is required, before any agent flags" >&2; exit 2 ;;
 esac
 SINCE_NORM=
@@ -212,29 +211,28 @@ if [ "$SCAN_CONVS" -eq 1 ]; then
   task="$task Also scan conversation transcripts (read-only) modified since $SINCE_ISO in:$conv_list"
 fi
 dream() {
+  local dream_task="$task
+Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
+The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result."
   case "$AGENT" in
     agy)
-      local agy_dirs=()
+      local agy_dirs=(--add-dir "$root")
       if [ "$SCAN_CONVS" -eq 1 ]; then
         local dir
         for dir in "${EXISTING_CONV_DIRS[@]}"; do
           agy_dirs+=(--add-dir "$dir")
         done
       fi
-      "$BIN" --print-timeout 15m --mode auto ${agy_dirs[@]+"${agy_dirs[@]}"} "$@" -p "/dream $task"
+      "$BIN" --print-timeout 15m --mode auto "${agy_dirs[@]}" "$@" -p "$dream_task"
       ;;
     claude)
-      "$BIN" -p "/common-memory:dream $task" "$@" --no-session-persistence --permission-mode bypassPermissions < /dev/null
+      "$BIN" -p "$dream_task" "$@" --no-session-persistence --permission-mode bypassPermissions < /dev/null
       ;;
-    codex|openclaw)
-      local cli_task="$task
-Follow $root/skills/dream/SKILL.md using $root/rules/memory.md.
-The memory store is $D. The runner handles Git snapshots and commits. Skip Git operations and report the result."
-      if [ "$AGENT" = codex ]; then
-        "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$cli_task" < /dev/null
-      else
-        printf '%s\n' "$cli_task" | "$BIN" agent --session-id common-memory-dream "$@" --message-file -
-      fi
+    codex)
+      "$BIN" exec --ephemeral --sandbox workspace-write "$@" "$dream_task" < /dev/null
+      ;;
+    openclaw)
+      printf '%s\n' "$dream_task" | "$BIN" agent --session-id common-memory-dream "$@" --message-file -
       ;;
   esac
 }
